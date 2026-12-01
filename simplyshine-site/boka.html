@@ -63,6 +63,14 @@
   ]
 }
 </script>
+<style>
+.mail-booking{display:none;background:#fff;border:1px solid #D6E2EC;border-left:4px solid var(--cyan-ink);border-radius:12px;padding:22px 22px;}
+.mail-booking p{margin:0 0 10px}
+.mail-booking p:last-child{margin:0}
+.mail-booking a{color:var(--cyan-ink);font-weight:600}
+.mail-only .mail-booking{display:block}
+.mail-only #booking-calendar,.mail-only #time-slots,.mail-only #selected-datetime,.mail-only .booking-step-head p{display:none!important}
+</style>
 </head>
 <body>
 
@@ -237,6 +245,10 @@
                             <h2>Välj dag och tid</h2>
                             <p>Vardagar kl. 08, 11, 13 och 16. Helger kl. 10.</p>
                         </div>
+                    </div>
+                    <div class="mail-booking" role="status">
+                        <p><strong>Just nu tar vi emot bokningar via mejl.</strong></p>
+                        <p>Mejla <a href="mailto:info@simplyshine.se?subject=Bokning">info@simplyshine.se</a> med vilket paket du vill ha, din adress och när det passar dig, så återkommer vi med en tid.</p>
                     </div>
                     <div id="booking-calendar" class="booking-calendar">
                         <div class="cal-header">
@@ -452,6 +464,9 @@
 
 <script src="/script.js"></script>
 <script>
+    /* Bokning via mejl t.o.m. 28 feb 2027 – kalendern öppnar automatiskt igen 1 mars 2027 */
+    const MAIL_ONLY = new Date() < new Date(2027, 2, 1);
+    if (MAIL_ONLY) document.documentElement.classList.add('mail-only');
     const MAKE_WEBHOOK = "https://hook.eu1.make.com/jrwx2iw09w0ji981viprgabgrvtu2oyr";
     const form = document.getElementById('booking-form');
     const fmt = n => n.toLocaleString('sv-SE') + ' kr';
@@ -779,6 +794,11 @@
     /* ── Formulär-submit ── */
     form.addEventListener("submit", async function(e) {
         e.preventDefault();
+        if (MAIL_ONLY) {
+            const box = document.querySelector('.mail-booking');
+            box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return;
+        }
 
         if (!form.querySelector('input[name="paket"]:checked')) {
             showError('Välj ett paket i steg 1.', document.querySelector('.package-options'));
